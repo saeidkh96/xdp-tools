@@ -108,9 +108,19 @@ sudo ./xdp-dump/xdp-dump -i eth0 -w capture.pcap
 
 python3 cicflowmeter/flow_generator.py capture.pcap flows.csv
 
-3) ML prediction
+3) Run offline prediction on a flow CSV
 
+```bash
 python3 predict_capture3.py flows.csv predictions.csv
+```
+
+With no arguments, the script reads `capture3_flows.csv` and writes `capture3_flows_with_pred.csv` in the working directory. The output preserves input columns and adds the model's `Prediction` values. Choose a separate output path. An existing output file will be replaced.
+
+The default model directory is `outputs/` beside the script. Use `--model-dir` to select another trusted local directory with `ddos_full_scaler_20.joblib` and `ddos_full_gb_20.joblib`. Only load trusted joblib files. Loading serialized objects can execute code.
+
+The scaler's saved feature names determine the column order. Older unnamed scalers also need `ddos_full_selector_20.joblib`. If both artifacts lack names, supply exactly the original numeric columns in training order.
+
+Run `python3 -m unittest -v test_predict_capture3` for offline tests with synthetic rows and temporary models. No network interface or root privileges are needed.
 
 4) Load XDP ML classifier
 
